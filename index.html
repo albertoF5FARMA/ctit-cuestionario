@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CTIT · Cuestionario Interdepartamental</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #639922; --green-light: #EAF3DE; --green-dark: #3B6D11;
+    --green-text: #27500A; --border: #e5e5e0; --bg: #fafaf8;
+    --card: #ffffff; --text: #1a1a18; --muted: #6b6b67; --hint: #9b9b96;
+    --radius: 12px; --radius-sm: 8px;
+  }
+  html { font-size: 16px; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  
+  .page { max-width: 760px; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+
+  .header { padding-bottom: 1.75rem; margin-bottom: 2rem; border-bottom: 1px solid var(--border); }
+  .ctit-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--green-light); color: var(--green-text); font-size: 11px; font-weight: 600; letter-spacing: .06em; padding: 4px 12px; border-radius: 20px; margin-bottom: 1rem; }
+  .ctit-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+  h1 { font-size: 24px; font-weight: 600; line-height: 1.3; color: var(--text); margin-bottom: .5rem; }
+  .subtitle { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  .anon-banner { display: flex; gap: 12px; background: var(--green-light); border-left: 3px solid var(--green); padding: 14px 16px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin-bottom: 2rem; }
+  .anon-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .anon-text { font-size: 13px; color: var(--green-text); line-height: 1.6; }
+  .anon-text strong { font-weight: 600; }
+
+  .progress-wrap { margin-bottom: 2rem; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--hint); margin-bottom: 6px; }
+  .progress-track { height: 3px; background: #e8e8e4; border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 4px; transition: width .4s cubic-bezier(.4,0,.2,1); }
+
+  .section-tag { font-size: 11px; font-weight: 600; color: var(--green); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 4px; }
+  .section-title { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: .375rem; }
+  .section-desc { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 1.25rem; }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .q-label { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.5; margin-bottom: .875rem; }
+
+  .chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chip { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; color: var(--muted); transition: all .15s; user-select: none; }
+  .chip:hover { border-color: var(--green); color: var(--text); background: var(--green-light); }
+  .chip.sel { background: var(--green-light); border-color: var(--green); color: var(--green-text); font-weight: 500; }
+  .chip-check { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #ccc; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+  .chip.sel .chip-check { background: var(--green); border-color: var(--green); }
+  .chip.sel .chip-check::after { content: ''; width: 8px; height: 5px; border-left: 1.5px solid white; border-bottom: 1.5px solid white; transform: rotate(-45deg) translate(1px,-1px); display: block; }
+  .chip-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #ccc; flex-shrink: 0; transition: all .15s; }
+  .chip.sel .chip-radio { border: 4px solid var(--green); }
+
+  .likert-block { display: flex; flex-direction: column; gap: .75rem; }
+  .likert-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; }
+  .likert-q { font-size: 13px; color: var(--text); margin-bottom: .75rem; line-height: 1.5; font-weight: 500; }
+  .likert-scale { display: flex; gap: 6px; }
+  .lk-btn { flex: 1; height: 38px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); transition: all .15s; }
+  .lk-btn:hover { border-color: var(--green); color: var(--text); }
+  .lk-btn.sel { background: var(--green-light); border-color: var(--green); color: var(--green-text); }
+  .likert-anchors { display: flex; justify-content: space-between; font-size: 10px; color: var(--hint); margin-top: 4px; padding: 0 2px; }
+
+  .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -1.5rem; padding: 0 1.5rem; }
+  table.mx { width: 100%; border-collapse: collapse; min-width: 560px; }
+  table.mx th { font-size: 10px; font-weight: 600; color: var(--hint); padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--border); letter-spacing: .03em; }
+  table.mx th.dept-h { text-align: left; padding-left: 0; min-width: 120px; }
+  table.mx td { padding: 6px 3px; text-align: center; border-bottom: 1px solid #f0f0ec; }
+  table.mx tr:last-child td { border-bottom: none; }
+  table.mx td.dept-cell { text-align: left; font-size: 12px; color: var(--text); padding-left: 0; padding-right: 8px; white-space: nowrap; font-weight: 500; }
+  .mx-btns { display: flex; gap: 3px; justify-content: center; }
+  .mx-btn { width: 26px; height: 26px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); cursor: pointer; font-size: 11px; font-weight: 600; color: var(--muted); transition: all .15s; display: inline-flex; align-items: center; justify-content: center; }
+  .mx-btn:hover { border-color: var(--green); color: var(--text); }
+  .mx-btn.sel { background: var(--green-light); border-color: var(--green); color: var(--green-text); }
+  .na-btn { font-size: 9px; font-weight: 700; width: 30px; letter-spacing: .02em; }
+  .na-btn.sel { background: #f0f0ec; border-color: #aaa; color: #555; }
+  .mx-row-na .mx-btn:not(.na-btn) { opacity: .3; pointer-events: none; }
+
+  textarea { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: .75rem 1rem; font-size: 13px; font-family: inherit; color: var(--text); background: var(--card); resize: vertical; min-height: 80px; line-height: 1.6; transition: border-color .15s; }
+  textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(99,153,34,.1); }
+  textarea::placeholder { color: var(--hint); }
+
+  .nav { display: flex; gap: 10px; margin-top: 1.75rem; }
+  .btn { flex: 1; padding: .8rem 1rem; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer; transition: all .15s; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+  .btn:hover { background: var(--bg); }
+  .btn.primary { background: var(--green); border-color: var(--green); color: white; }
+  .btn.primary:hover { background: var(--green-dark); }
+  .btn.primary:disabled { background: #ccc; border-color: #ccc; cursor: not-allowed; }
+  .btn-back { flex: 0 0 auto; width: auto; padding: .8rem 1.25rem; }
+
+  .step { display: none; }
+  .step.active { display: block; }
+
+  .success { text-align: center; padding: 4rem 1rem 2rem; display: none; }
+  .success-circle { width: 64px; height: 64px; border-radius: 50%; background: var(--green-light); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; }
+  .success-circle svg { width: 28px; height: 28px; }
+  .success h2 { font-size: 22px; font-weight: 600; margin-bottom: .5rem; }
+  .success p { font-size: 14px; color: var(--muted); line-height: 1.6; max-width: 380px; margin: 0 auto 1.75rem; }
+  .btn-new { display: inline-block; padding: .8rem 2rem; background: var(--green); color: white; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer; transition: background .15s; }
+  .btn-new:hover { background: var(--green-dark); }
+
+  .sending-overlay { display: none; position: fixed; inset: 0; background: rgba(255,255,255,.85); z-index: 100; align-items: center; justify-content: center; flex-direction: column; gap: 16px; }
+  .sending-overlay.show { display: flex; }
+  .spinner { width: 32px; height: 32px; border: 3px solid var(--green-light); border-top-color: var(--green); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sending-text { font-size: 14px; color: var(--muted); }
+
+  .error-msg { background: #fff0f0; border: 1px solid #f9c1c1; border-radius: var(--radius-sm); padding: 12px 16px; font-size: 13px; color: #a32d2d; margin-top: 1rem; display: none; line-height: 1.5; }
+
+  @media (max-width: 500px) {
+    .chip-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 20px; }
+    .card { padding: 1rem 1.125rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sending-overlay" id="overlay">
+  <div class="spinner"></div>
+  <div class="sending-text">Enviando tu respuesta...</div>
+</div>
+
+<div class="page">
+
+  <div id="form-view">
+    <div class="header">
+      <div class="ctit-badge">CTIT · Cuestionario interdepartamental</div>
+      <h1>Evaluación de colaboración e interacción entre departamentos</h1>
+      <p class="subtitle">Tu opinión contribuye a mejorar los procesos internos. El cuestionario es anónimo y tarda unos 5–7 minutos.</p>
+    </div>
+
+    <div class="anon-banner">
+      <div class="anon-icon">🔒</div>
+      <div class="anon-text"><strong>Cuestionario anónimo.</strong> No se evaluará el desempeño individual ni se utilizará con fines disciplinarios. Su único propósito es mejorar la colaboración y los procesos entre áreas.</div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="prog-label">Sección 1 de 6</span>
+        <span id="prog-pct">16%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:16%"></div></div>
+    </div>
+
+    <!-- STEP 1: Perfil -->
+    <div class="step active" id="step-1">
+      <div class="section-tag">Sección 1</div>
+      <div class="section-title">Tu perfil</div>
+      <div class="section-desc">Selecciona el departamento en el que trabajas.</div>
+      <div class="card">
+        <div class="q-label">¿En qué departamento trabajas?</div>
+        <div class="chip-grid" id="g-dept">
+          <div class="chip" onclick="selectRadio(this,'g-dept')"><div class="chip-radio"></div>Operaciones</div>
+          <div class="chip" onclick="selectRadio(this,'g-dept')"><div class="chip-radio"></div>Sistemas IT</div>
+          <div class="chip" onclick="selectRadio(this,'g-dept')"><div class="chip-radio"></div>Ingeniería y Proyectos</div>
+          <div class="chip" onclick="selectRadio(this,'g-dept')"><div class="chip-radio"></div>Transporte</div>
+          <div class="chip" onclick="selectRadio(this,'g-dept')"><div class="chip-radio"></div>RRHH</div>
+          <div class="chip" onclick="selectRadio(this,'g-dept')"><div class="chip-radio"></div>Compras</div>
+          <div class="chip" onclick="selectRadio(this,'g-dept')"><div class="chip-radio"></div>Financiero</div>
+          <div class="chip" onclick="selectRadio(this,'g-dept')"><div class="chip-radio"></div>PRL</div>
+        </div>
+      </div>
+      <div class="nav"><button class="btn primary" onclick="goStep(2)">Siguiente →</button></div>
+    </div>
+
+    <!-- STEP 2: Likert -->
+    <div class="step" id="step-2">
+      <div class="section-tag">Sección 2</div>
+      <div class="section-title">Visión general de la colaboración</div>
+      <div class="section-desc">Valora del 1 (muy en desacuerdo) al 5 (muy de acuerdo).</div>
+      <div class="likert-block" id="likert-block"></div>
+      <div class="nav">
+        <button class="btn btn-back" onclick="goStep(1)">←</button>
+        <button class="btn primary" onclick="goStep(3)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Matriz -->
+    <div class="step" id="step-3">
+      <div class="section-tag">Sección 3</div>
+      <div class="section-title">Evaluación por departamentos</div>
+      <div class="section-desc">Valora tu experiencia de trabajo con cada departamento. Marca N/A si no has tenido interacción.</div>
+      <div class="card" style="padding: 1rem;">
+        <div class="matrix-scroll">
+          <table class="mx" id="mx-table"></table>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn btn-back" onclick="goStep(2)">←</button>
+        <button class="btn primary" onclick="goStep(4)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Problemas -->
+    <div class="step" id="step-4">
+      <div class="section-tag">Sección 4</div>
+      <div class="section-title">Identificación de oportunidades de mejora</div>
+      <div class="section-desc">Cuéntanos sobre las situaciones que dificultan la colaboración entre áreas.</div>
+      <div class="card">
+        <div class="q-label">¿Qué dificultades encuentras con mayor frecuencia al trabajar con otros departamentos?</div>
+        <textarea id="q-dif" placeholder="Describe brevemente las situaciones más habituales..."></textarea>
+      </div>
+      <div class="card">
+        <div class="q-label">¿En qué procesos interdepartamentales se generan más retrasos o incidencias?</div>
+        <textarea id="q-ret" placeholder="Indica los procesos o flujos de trabajo afectados..."></textarea>
+      </div>
+      <div class="card">
+        <div class="q-label">¿Qué tipo de situaciones son más habituales? (puedes marcar varias)</div>
+        <div class="chip-grid" id="g-tipos" style="margin-bottom:10px">
+          <div class="chip" onclick="toggleChip(this)"><div class="chip-check"></div>Falta de información</div>
+          <div class="chip" onclick="toggleChip(this)"><div class="chip-check"></div>Retrasos en respuestas</div>
+          <div class="chip" onclick="toggleChip(this)"><div class="chip-check"></div>Falta de claridad en responsabilidades</div>
+          <div class="chip" onclick="toggleChip(this)"><div class="chip-check"></div>Herramientas inadecuadas</div>
+          <div class="chip" onclick="toggleChip(this)"><div class="chip-check"></div>Duplicidad de tareas</div>
+          <div class="chip" onclick="toggleChip(this)"><div class="chip-check"></div>Otros</div>
+        </div>
+        <textarea id="q-otros" placeholder="Si marcaste 'Otros', especifica aquí..."></textarea>
+      </div>
+      <div class="nav">
+        <button class="btn btn-back" onclick="goStep(3)">←</button>
+        <button class="btn primary" onclick="goStep(5)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: Reflexión -->
+    <div class="step" id="step-5">
+      <div class="section-tag">Sección 5</div>
+      <div class="section-title">Reflexión constructiva</div>
+      <div class="section-desc">Estas preguntas se centran en <em>qué faltó</em>, no en quién falló. Tu perspectiva es muy valiosa.</div>
+      <div class="card">
+        <div class="q-label">Describe una situación reciente en la que la colaboración entre departamentos no funcionó como debería</div>
+        <textarea id="q-sit" placeholder="Puedes ser tan concreto o general como prefieras..."></textarea>
+      </div>
+      <div class="card">
+        <div class="q-label">¿Qué crees que hubiera ayudado a resolver esa situación de forma más eficiente?</div>
+        <textarea id="q-hub" placeholder="Recursos, procesos, comunicación, herramientas..."></textarea>
+      </div>
+      <div class="card">
+        <div class="q-label">¿Qué departamentos destacan por su buena colaboración? ¿Qué hacen bien que podría replicarse?</div>
+        <textarea id="q-bue" placeholder="Comparte ejemplos positivos que puedan inspirar mejoras..."></textarea>
+      </div>
+      <div class="nav">
+        <button class="btn btn-back" onclick="goStep(4)">←</button>
+        <button class="btn primary" onclick="goStep(6)">Siguiente →</button>
+      </div>
+    </div>
+
+    <!-- STEP 6: Propuestas -->
+    <div class="step" id="step-6">
+      <div class="section-tag">Sección 6</div>
+      <div class="section-title">Propuestas y priorización</div>
+      <div class="section-desc">Última sección. Tus propuestas ayudarán al CTIT a definir las acciones de mejora.</div>
+      <div class="card">
+        <div class="q-label">¿Qué cambios mejorarían la colaboración entre departamentos?</div>
+        <textarea id="q-cam" placeholder="Acciones concretas, procesos, reuniones, herramientas..."></textarea>
+      </div>
+      <div class="card">
+        <div class="q-label">¿Qué prácticas actuales funcionan bien y deberían mantenerse?</div>
+        <textarea id="q-man" placeholder="Procesos, dinámicas o canales que ya funcionan bien..."></textarea>
+      </div>
+      <div class="card">
+        <div class="q-label">¿Qué necesitarías de otros departamentos para trabajar mejor?</div>
+        <textarea id="q-nec" placeholder="Información, tiempos, recursos, claridad..."></textarea>
+      </div>
+      <div class="card">
+        <div class="q-label">Si solo pudieras mejorar 3 cosas en la colaboración interdepartamental, ¿cuáles serían?</div>
+        <textarea id="q-tres" placeholder="1. &#10;2. &#10;3. "></textarea>
+      </div>
+      <div class="card">
+        <div class="q-label">¿Qué departamento o proceso debería ser prioritario para mejorar?</div>
+        <textarea id="q-pri" placeholder="Indica el área o proceso que consideras más urgente..."></textarea>
+      </div>
+      <div class="error-msg" id="err-msg"></div>
+      <div class="nav">
+        <button class="btn btn-back" onclick="goStep(5)">←</button>
+        <button class="btn primary" id="submit-btn" onclick="submitForm()">Enviar respuestas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success" id="success-view">
+    <div class="success-circle">
+      <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5 14L11 20L23 8" stroke="#3B6D11" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h2>¡Gracias por participar!</h2>
+    <p>Tu respuesta ha sido registrada de forma anónima. El CTIT utilizará esta información para mejorar la colaboración entre departamentos.</p>
+    <button class="btn-new" onclick="newResponse()">Enviar otra respuesta</button>
+  </div>
+
+</div>
+
+<script>
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby-Ex0qVFBhViTZ73105rICZ5LCKhchOAR5-NqrDrqnqqeZZLAJHtqcjSbpN6950QyAqw/exec';
+
+const DEPTS = ['Operaciones','Sistemas IT','Ingeniería y Proyectos','Transporte','RRHH','Compras','Financiero','PRL'];
+const CRITERIA = ['Facilidad de contacto','Claridad en comunicación','Rapidez de respuesta','Orientación a solución','Flexibilidad ante incidencias'];
+const LIKERT_QS = [
+  'La colaboración entre mi departamento y otros es fluida',
+  'Existe claridad en los roles y responsabilidades entre departamentos',
+  'La comunicación entre departamentos es efectiva',
+  'Los tiempos de respuesta entre departamentos son adecuados'
+];
+
+let currentStep = 1;
+const totalSteps = 6;
+
+function goStep(n) {
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  currentStep = n;
+  document.getElementById('step-' + n).classList.add('active');
+  const pct = Math.round((n / totalSteps) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = 'Sección ' + n + ' de ' + totalSteps;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function selectRadio(el, groupId) {
+  document.querySelectorAll('#' + groupId + ' .chip').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function toggleChip(el) { el.classList.toggle('sel'); }
+
+function buildLikert() {
+  const block = document.getElementById('likert-block');
+  block.innerHTML = LIKERT_QS.map((q, i) => `
+    <div class="likert-item">
+      <div class="likert-q">${q}</div>
+      <div class="likert-scale" id="lk${i}">
+        ${[1,2,3,4,5].map(v => `<button class="lk-btn" onclick="selLikert(${i},this)">${v}</button>`).join('')}
+      </div>
+      <div class="likert-anchors"><span>Muy en desacuerdo</span><span>Muy de acuerdo</span></div>
+    </div>`).join('');
+}
+
+function selLikert(i, btn) {
+  document.querySelectorAll('#lk' + i + ' .lk-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function buildMatrix() {
+  const t = document.getElementById('mx-table');
+  let h = '<thead><tr><th class="dept-h">Departamento</th>';
+  CRITERIA.forEach(c => { h += `<th style="min-width:52px">${c}</th>`; });
+  h += '<th>N/A</th></tr></thead><tbody>';
+  DEPTS.forEach((d, di) => {
+    h += `<tr id="mxrow-${di}"><td class="dept-cell">${d}</td>`;
+    CRITERIA.forEach((_, ci) => {
+      h += `<td><div class="mx-btns">`;
+      for (let v = 1; v <= 5; v++) {
+        h += `<button class="mx-btn" onclick="selMx(${di},${ci},${v},this)">${v}</button>`;
+      }
+      h += `</div></td>`;
+    });
+    h += `<td><button class="mx-btn na-btn" id="na${di}" onclick="toggleNA(${di},this)">N/A</button></td></tr>`;
+  });
+  h += '</tbody>';
+  t.innerHTML = h;
+}
+
+function selMx(di, ci, val, btn) {
+  const naBtn = document.getElementById('na' + di);
+  if (naBtn.classList.contains('sel')) {
+    naBtn.classList.remove('sel');
+    document.getElementById('mxrow-' + di).classList.remove('mx-row-na');
+  }
+  const cellBtns = btn.parentElement.querySelectorAll('.mx-btn');
+  cellBtns.forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function toggleNA(di, btn) {
+  btn.classList.toggle('sel');
+  const row = document.getElementById('mxrow-' + di);
+  if (btn.classList.contains('sel')) {
+    row.classList.add('mx-row-na');
+    row.querySelectorAll('.mx-btn:not(.na-btn)').forEach(b => b.classList.remove('sel'));
+  } else {
+    row.classList.remove('mx-row-na');
+  }
+}
+
+function collectData() {
+  const d = { ts: new Date().toISOString() };
+  const deptEl = document.querySelector('#g-dept .sel');
+  d.departamento = deptEl ? deptEl.textContent.trim().replace(/^\s*\S+\s*/, '') : '';
+  d.likert = {};
+  LIKERT_QS.forEach((_, i) => {
+    const s = document.querySelector('#lk' + i + ' .sel');
+    d.likert[i] = s ? parseInt(s.textContent) : null;
+  });
+  d.matriz = {};
+  DEPTS.forEach((dept, di) => {
+    d.matriz[dept] = {};
+    const na = document.getElementById('na' + di);
+    if (na && na.classList.contains('sel')) { d.matriz[dept].na = true; return; }
+    CRITERIA.forEach((crit, ci) => {
+      const row = document.querySelector('#mxrow-' + di);
+      if (!row) return;
+      const cells = row.querySelectorAll('td:not(.dept-cell):not(:last-child)');
+      if (cells[ci]) {
+        const s = cells[ci].querySelector('.sel');
+        d.matriz[dept][crit] = s ? parseInt(s.textContent) : null;
+      }
+    });
+  });
+  d.dificultades = document.getElementById('q-dif').value;
+  d.retrasos = document.getElementById('q-ret').value;
+  d.tipos = Array.from(document.querySelectorAll('#g-tipos .sel')).map(e => e.textContent.trim().replace(/^\s*\S+\s*/, ''));
+  d.otros_tipo = document.getElementById('q-otros').value;
+  d.situacion = document.getElementById('q-sit').value;
+  d.hubiera = document.getElementById('q-hub').value;
+  d.buenos = document.getElementById('q-bue').value;
+  d.cambios = document.getElementById('q-cam').value;
+  d.mantener = document.getElementById('q-man').value;
+  d.necesito = document.getElementById('q-nec').value;
+  d.tres = document.getElementById('q-tres').value;
+  d.prioritario = document.getElementById('q-pri').value;
+  return d;
+}
+
+async function submitForm() {
+  const btn = document.getElementById('submit-btn');
+  const errEl = document.getElementById('err-msg');
+  errEl.style.display = 'none';
+  btn.disabled = true;
+  document.getElementById('overlay').classList.add('show');
+
+  const data = collectData();
+
+  if (APPS_SCRIPT_URL === 'PEGA_AQUI_TU_URL') {
+    document.getElementById('overlay').classList.remove('show');
+    btn.disabled = false;
+    errEl.textContent = 'Configuración pendiente: debes reemplazar PEGA_AQUI_TU_URL con la URL de tu Google Apps Script.';
+    errEl.style.display = 'block';
+    return;
+  }
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    document.getElementById('overlay').classList.remove('show');
+    document.getElementById('form-view').style.display = 'none';
+    document.getElementById('success-view').style.display = 'block';
+    window.scrollTo({ top: 0 });
+  } catch (err) {
+    document.getElementById('overlay').classList.remove('show');
+    btn.disabled = false;
+    errEl.textContent = 'Error al enviar. Comprueba tu conexión e inténtalo de nuevo.';
+    errEl.style.display = 'block';
+  }
+}
+
+function newResponse() {
+  document.getElementById('success-view').style.display = 'none';
+  document.getElementById('form-view').style.display = 'block';
+  currentStep = 1;
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-1').classList.add('active');
+  document.querySelectorAll('.chip.sel').forEach(c => c.classList.remove('sel'));
+  document.querySelectorAll('.lk-btn.sel').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.mx-btn.sel').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.mx-row-na').forEach(r => r.classList.remove('mx-row-na'));
+  document.querySelectorAll('textarea').forEach(t => t.value = '');
+  document.getElementById('prog-fill').style.width = '16%';
+  document.getElementById('prog-label').textContent = 'Sección 1 de 6';
+  document.getElementById('prog-pct').textContent = '16%';
+  window.scrollTo({ top: 0 });
+}
+
+buildLikert();
+buildMatrix();
+</script>
+</body>
+</html>
